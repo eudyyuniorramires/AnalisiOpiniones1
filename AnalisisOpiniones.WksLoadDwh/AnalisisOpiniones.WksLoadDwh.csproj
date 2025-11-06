@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-AnalisisOpiniones.WksLoadDwh-81ce4db3-8128-43a5-89e2-9121112a4161</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.66" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AnalisiOpiniones.Application\AnalisiOpiniones.Application.csproj" />
+    <ProjectReference Include="..\AnalisiOpiniones.Domain\AnalisiOpiniones.Domain.csproj" />
+  </ItemGroup>
+</Project>
