@@ -1,13 +1,8 @@
 ﻿using AnalisiOpiniones.Application.Interfaces;
 using AnalisiOpiniones.Domain.Entities.Db;
-using Dapper; // Asegúrate de incluir esta directiva
+using Dapper;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace AnalisiOpniones.Persistence.DbExtractors
 {
@@ -26,37 +21,34 @@ namespace AnalisiOpniones.Persistence.DbExtractors
         {
             try
             {
-                _logger.LogInformation("Iniciando extracción de Base de Datos");
+                _logger.LogInformation("Iniciando extracción desde tabla Encuestas");
 
                 using var connection = new SqlConnection(_connectionString);
                 await connection.OpenAsync(stoppingToken);
 
                 var query = @"
                     SELECT 
-                        Id,
-                        ClienteNombre,
-                        ClienteEmail,
-                        Reseña,
-                        Rating,
-                        ProductoId,
-                        FechaReseña,
-                        Tipo
-                    FROM Opiniones
-                    WHERE FechaReseña >= DATEADD(DAY, -30, GETDATE())";
+                        e.IdOpinion AS Id,
+                        'Cliente_' + CAST(e.IdCliente AS NVARCHAR(50)) AS ClienteNombre,
+                        'cliente' + CAST(e.IdCliente AS NVARCHAR(50)) + '@encuesta.com' AS ClienteEmail,
+                        e.Comentario AS Reseña,
+                        e.PuntajeSatisfaccion AS Rating,
+                        CAST(e.IdProducto AS NVARCHAR(50)) AS ProductoId,
+                        e.Fecha AS FechaReseña,
+                        e.Clasificacion AS Tipo
+                    FROM Encuestas e
+                    ORDER BY e.Fecha DESC";
 
-                // Uso de Dapper para ejecutar la consulta
                 var result = await connection.QueryAsync<OpinionDb>(query);
-
                 var opinions = result?.ToList() ?? new List<OpinionDb>();
 
-                _logger.LogInformation("Se extrajeron {0} opiniones de la BD", opinions.Count);
-
+                _logger.LogInformation("Se extrajeron {Count} opiniones de la tabla Encuestas", opinions.Count);
                 return opinions;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al extraer datos de la Base de Datos");
-                throw;
+                _logger.LogError(ex, "Error al extraer datos de la tabla Encuestas");
+                return new List<OpinionDb>();
             }
         }
     }

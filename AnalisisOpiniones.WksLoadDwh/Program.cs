@@ -5,124 +5,130 @@ using AnalisiOpiniones.Domain.Entities.Db;
 using AnalisiOpiniones.Domain.Entities.Api;
 using AnalisiOpniones.Persistence.CvExtractors;
 using AnalisiOpniones.Persistence.DbExtractors;
-using AnalisiOpniones.Persistence.ApiExtractors;
+using AnalisiOpniones.Persistence.SocialExtractors;
 using AnalisiOpiniones.Persistence.DataLoader;
 using Serilog;
 
-namespace AnalisisOpiniones.WksLoadDwh
+// ========================================
+// CONFIGURAR SERILOG PARA LOGGING AVANZADO
+// ========================================
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .WriteTo.Console(
+        outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj}{NewLine}{Exception}")
+    .WriteTo.File(
+        path: "logs/etl-log-.txt",
+        rollingInterval: RollingInterval.Day,
+        outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss} {Level:u3}] {Message:lj}{NewLine}{Exception}")
+    .CreateLogger();
+
+try
 {
-    public class Program
+    Log.Information("??????????????????????????????????????????????????????");
+    Log.Information("?  SISTEMA ETL - ANÁLISIS DE OPINIONES              ?");
+    Log.Information("??????????????????????????????????????????????????????");
+    Log.Information("Usuario: eudyyuniorramires");
+    Log.Information("Fecha: {Date}", DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"));
+    Log.Information("");
+
+    var builder = Host.CreateApplicationBuilder(args);
+
+    // ========================================
+    // CONFIGURAR SERILOG EN EL HOST
+    // ========================================
+    builder.Services.AddSerilog();
+
+    // ========================================
+    // LEER CONFIGURACIONES DEL appsettings.json
+    // ========================================
+    var csvPath = builder.Configuration["DataSources:CsvPath"]
+        ?? throw new InvalidOperationException("? CsvPath no está configurado en appsettings.json");
+
+    var dbConnection = builder.Configuration["DataSources:DatabaseConnection"]
+        ?? throw new InvalidOperationException("? DatabaseConnection no está configurado en appsettings.json");
+
+    var dwhConnection = builder.Configuration["DataWarehouse:ConnectionString"]
+        ?? throw new InvalidOperationException("? DataWarehouse ConnectionString no está configurado en appsettings.json");
+
+    Log.Information("?? Configuraciones cargadas:");
+    Log.Information("  ?? CSV Path: {CsvPath}", csvPath);
+    Log.Information("  ?? BD Origen: Sistema_Analisis");
+    Log.Information("  ?? DWH Destino: OpinionAnalyticsDWH");
+    Log.Information("");
+
+    // ========================================
+    // REGISTRAR HttpClient (para futuros extractores de API externa)
+    // ========================================
+    builder.Services.AddHttpClient();
+
+    // ========================================
+    // REGISTRAR EXTRACTORES
+    // ========================================
+    Log.Information("?? Registrando servicios...");
+
+    // Extractor CSV
+    builder.Services.AddSingleton<IExtractor<OpinioneCsv>>(sp =>
     {
-        public static void Main(string[] args)
-        {
-            // Configurar Serilog para logging avanzado
-            Log.Logger = new LoggerConfiguration()
-                .MinimumLevel.Information()
-                .WriteTo.Console()
-                .WriteTo.File("logs/etl-log-.txt", rollingInterval: RollingInterval.Day)
-                .CreateLogger();
+        var logger = sp.GetRequiredService<ILogger<CsvExtractor>>();
+        Log.Information("  ?? CsvExtractor registrado");
+        return new CsvExtractor(csvPath, logger);
+    });
 
-            try
-            {
-                Log.Information("========================================");
-                Log.Information("Iniciando Worker Service - Análisis de Opiniones ETL");
-                Log.Information("Fecha: {Date}", DateTime.Now);
-                Log.Information("========================================");
+    // Extractor Database (Encuestas)
+    builder.Services.AddSingleton<IExtractor<OpinionDb>>(sp =>
+    {
+        var logger = sp.GetRequiredService<ILogger<DatabaseExtractor>>();
+        Log.Information("  ?? DatabaseExtractor registrado");
+        return new DatabaseExtractor(dbConnection, logger);
+    });
 
-                var builder = Host.CreateApplicationBuilder(args);
+    // Extractor Social Media (Comentarios_Sociales)
+    builder.Services.AddSingleton<IExtractor<OpinionApi>>(sp =>
+    {
+        var logger = sp.GetRequiredService<ILogger<SocialMediaExtractor>>();
+        Log.Information("  ?? SocialMediaExtractor registrado");
+        return new SocialMediaExtractor(dbConnection, logger);
+    });
 
-                // Configurar Serilog
-                builder.Services.AddSerilog();
+    // DataLoader (DwhLoader)
+    builder.Services.AddSingleton(sp =>
+    {
+        var logger = sp.GetRequiredService<ILogger<DwhLoader>>();
+        Log.Information("  ?? DwhLoader registrado");
+        return new DwhLoader(dwhConnection, logger);
+    });
 
-                // Leer configuraciones del appsettings.json
-                var csvPath = builder.Configuration["DataSources:CsvPath"]
-                    ?? throw new InvalidOperationException("CsvPath no configurado");
-                var dbConnection = builder.Configuration["DataSources:DatabaseConnection"]
-                    ?? throw new InvalidOperationException("DatabaseConnection no configurado");
-                var apiUrl = builder.Configuration["DataSources:ApiUrl"]
-                    ?? throw new InvalidOperationException("ApiUrl no configurado");
-                var dwhConnection = builder.Configuration["DataWarehouse:ConnectionString"]
-                    ?? throw new InvalidOperationException("DataWarehouse ConnectionString no configurado");
+    Log.Information("");
+    Log.Information("? Todos los servicios registrados correctamente");
+    Log.Information("");
 
-                Log.Information("Configuraciones cargadas:");
-                Log.Information("  - CSV Path: {CsvPath}", csvPath);
-                Log.Information("  - DB Connection: {DbConnection}", MaskConnectionString(dbConnection));
-                Log.Information("  - API URL: {ApiUrl}", apiUrl);
-                Log.Information("  - DWH Connection: {DwhConnection}", MaskConnectionString(dwhConnection));
+    // ========================================
+    // REGISTRAR EL WORKER SERVICE
+    // ========================================
+    builder.Services.AddHostedService<Worker>();
 
-                // Registrar HttpClient para ApiExtractor
-                builder.Services.AddHttpClient();
+    var host = builder.Build();
 
-                // Registrar Extractores como servicios Singleton
-                builder.Services.AddSingleton<IExtractor<OpinioneCsv>>(sp =>
-                {
-                    var logger = sp.GetRequiredService<ILogger<CsvExtractor>>();
-                    Log.Information("Registrando CsvExtractor con ruta: {Path}", csvPath);
-                    return new CsvExtractor(csvPath, logger);
-                });
-
-                builder.Services.AddSingleton<IExtractor<OpinionDb>>(sp =>
-                {
-                    var logger = sp.GetRequiredService<ILogger<DatabaseExtractor>>();
-                    Log.Information("Registrando DatabaseExtractor");
-                    return new DatabaseExtractor(dbConnection, logger);
-                });
-
-                builder.Services.AddSingleton<IExtractor<OpinionApi>>(sp =>
-                {
-                    var httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
-                    var logger = sp.GetRequiredService<ILogger<ApiExtractor>>();
-                    Log.Information("Registrando ApiExtractor con URL: {Url}", apiUrl);
-                    return new ApiExtractor(httpClientFactory, apiUrl, logger);
-                });
-
-                // Registrar DataLoader (DwhLoader)
-                builder.Services.AddSingleton(sp =>
-                {
-                    var logger = sp.GetRequiredService<ILogger<DwhLoader>>();
-                    Log.Information("Registrando DwhLoader");
-                    return new DwhLoader(dwhConnection, logger);
-                });
-
-                // Registrar el Worker Service
-                builder.Services.AddHostedService<Worker>();
-
-                Log.Information("Todos los servicios registrados correctamente");
-
-                var host = builder.Build();
-
-                Log.Information("Aplicación iniciada. Presiona Ctrl+C para detener.");
-                host.Run();
-            }
-            catch (Exception ex)
-            {
-                Log.Fatal(ex, "La aplicación falló al iniciar");
-            }
-            finally
-            {
-                Log.CloseAndFlush();
-            }
-        }
-
-        // Método helper para ocultar contraseñas en los logs
-        private static string MaskConnectionString(string connectionString)
-        {
-            if (string.IsNullOrEmpty(connectionString))
-                return "[VACÍO]";
-
-            // Ocultar password si existe
-            var parts = connectionString.Split(';');
-            var masked = parts.Select(part =>
-            {
-                if (part.Trim().StartsWith("Password=", StringComparison.OrdinalIgnoreCase) ||
-                    part.Trim().StartsWith("Pwd=", StringComparison.OrdinalIgnoreCase))
-                {
-                    return "Password=****";
-                }
-                return part;
-            });
-
-            return string.Join(";", masked);
-        }
-    }
+    Log.Information("?? Aplicación iniciada correctamente");
+    Log.Information("??  Presiona Ctrl+C para detener el servicio");
+    Log.Information("");
+    host.Run();
 }
+catch (Exception ex)
+{
+    Log.Fatal("");
+    Log.Fatal("??????????????????????????????????????????????????????");
+    Log.Fatal("?  ? ERROR FATAL - LA APLICACIÓN NO PUDO INICIAR    ?");
+    Log.Fatal("??????????????????????????????????????????????????????");
+    Log.Fatal(ex, "Detalles del error:");
+    Log.Fatal("");
+ 
+    return 1;
+}
+finally
+{
+    Log.Information("Cerrando aplicación...");
+    Log.CloseAndFlush();
+}
+
+return 0;

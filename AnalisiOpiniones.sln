@@ -11,15 +11,25 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Infraestructure", "Infraest
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Presentation", "Presentation", "{15429CB8-6570-4A61-A4C0-854CA4B44791}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnalisiOpiones.Api", "AnalisiOpiones.Api\AnalisiOpiones.Api.csproj", "{7147BEAD-059F-49B6-B610-6366AE173E8F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AnalisiOpiones.Api", "AnalisiOpiones.Api\AnalisiOpiones.Api.csproj", "{7147BEAD-059F-49B6-B610-6366AE173E8F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnalisiOpiniones.Application", "AnalisiOpiniones.Application\AnalisiOpiniones.Application.csproj", "{420F0F76-B09E-498B-AAB7-1A4B9DA45ADE}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AnalisiOpiniones.Application", "AnalisiOpiniones.Application\AnalisiOpiniones.Application.csproj", "{420F0F76-B09E-498B-AAB7-1A4B9DA45ADE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnalisiOpiniones.Domain", "AnalisiOpiniones.Domain\AnalisiOpiniones.Domain.csproj", "{0F564687-CFB6-41B5-9887-B7B09DEDD8AC}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AnalisiOpiniones.Domain", "AnalisiOpiniones.Domain\AnalisiOpiniones.Domain.csproj", "{0F564687-CFB6-41B5-9887-B7B09DEDD8AC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnalisiOpiniones.Persistence", "AnalisiOpiniones.Persistence\AnalisiOpiniones.Persistence.csproj", "{3AC70191-3EEC-43E1-9339-E0987B07DB45}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AnalisiOpiniones.Persistence", "AnalisiOpiniones.Persistence\AnalisiOpiniones.Persistence.csproj", "{3AC70191-3EEC-43E1-9339-E0987B07DB45}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnalisisOpiniones.WksLoadDwh", "AnalisisOpiniones.WksLoadDwh\AnalisisOpiniones.WksLoadDwh.csproj", "{8E15FB78-3D38-4949-9B7E-9DD048A0C484}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AnalisisOpiniones.WksLoadDwh", "AnalisisOpiniones.WksLoadDwh\AnalisisOpiniones.WksLoadDwh.csproj", "{8E15FB78-3D38-4949-9B7E-9DD048A0C484}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Data", "Data", "{A29F99F6-F224-48BA-81BC-D313E6C3A8D5}"
+	ProjectSection(SolutionItems) = preProject
+		..\..\..\Desktop\CV-Encuestas\clients.csv = ..\..\..\Desktop\CV-Encuestas\clients.csv
+		..\..\..\Desktop\CV-Encuestas\fuente_datos.csv = ..\..\..\Desktop\CV-Encuestas\fuente_datos.csv
+		..\..\..\Desktop\CV-Encuestas\social_comments.csv = ..\..\..\Desktop\CV-Encuestas\social_comments.csv
+		..\..\..\Desktop\CV-Encuestas\products.csv = ..\..\..\Desktop\CV-Encuestas\products.csv
+		..\..\..\Desktop\CV-Encuestas\surveys_part1.csv = ..\..\..\Desktop\CV-Encuestas\surveys_part1.csv
+		..\..\..\Desktop\CV-Encuestas\web_reviews.csv = ..\..\..\Desktop\CV-Encuestas\web_reviews.csv
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
