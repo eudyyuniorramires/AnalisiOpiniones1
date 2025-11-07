@@ -1,19 +1,24 @@
 <Project Sdk="Microsoft.NET.Sdk.Worker">
 
-  <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>dotnet-AnalisisOpiniones.WksLoadDwh-81ce4db3-8128-43a5-89e2-9121112a4161</UserSecretsId>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UserSecretsId>dotnet-AnalisisInventario.WksLoadDwh-e119f761-e113-484e-aa4f-4edc592de419</UserSecretsId>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Dapper" Version="2.1.66" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
-  </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+		<PackageReference Include="Serilog" Version="4.1.0" />
+		<PackageReference Include="Serilog.Extensions.Hosting" Version="8.0.0" />
+		<PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
+		<PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\AnalisiOpiniones.Application\AnalisiOpiniones.Application.csproj" />
-    <ProjectReference Include="..\AnalisiOpiniones.Domain\AnalisiOpiniones.Domain.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\AnalisiOpiniones.Application\AnalisiOpiniones.Application.csproj" />
+		<ProjectReference Include="..\AnalisiOpiniones.Domain\AnalisiOpiniones.Domain.csproj" />
+		<ProjectReference Include="..\AnalisiOpiniones.Persistence\AnalisiOpiniones.Persistence.csproj" />
+	</ItemGroup>
+
 </Project>
